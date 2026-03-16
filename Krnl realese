@@ -1,0 +1,224 @@
+-- // KRRNL // THE EXECUTOR SIMULATOR v6.6.6
+-- // Modernized look & feel — March 2026 edition
+
+local Krnl = {}
+
+Krnl.Version     = "6.6.6"
+Krnl.BuildDate   = "March 16, 2026"
+Krnl.Developer   = "Ice Bear (legacy)"
+Krnl.Status      = "Premium Unlocked ( simulation )"
+Krnl.Font        = Enum.Font.GothamSemibold
+Krnl.AccentColor = Color3.fromRGB(0, 255, 170)   -- signature Krnl teal
+
+-- // Services
+local UserInputService = game:GetService("UserInputService")
+local TweenService     = game:GetService("TweenService")
+local Players          = game:GetService("Players")
+local LocalPlayer      = Players.LocalPlayer
+
+-- // UI Creation
+local function Create(class, props)
+    local obj = Instance.new(class)
+    for k, v in pairs(props or {}) do
+        if obj[k] then obj[k] = v end
+    end
+    return obj
+end
+
+-- // Main ScreenGui
+local sg = Create("ScreenGui", {
+    Name = "KrnlExecutor",
+    ResetOnSpawn = false,
+    Parent = game.CoreGui
+})
+
+-- // Main Frame (dark + glassmorphism style)
+local Main = Create("Frame", {
+    Name = "Main",
+    Size = UDim2.new(0, 620, 0, 380),
+    Position = UDim2.new(0.5, -310, 0.5, -190),
+    BackgroundColor3 = Color3.fromRGB(18, 18, 22),
+    BorderSizePixel = 0,
+    ClipsDescendants = true,
+    Parent = sg
+})
+
+-- // Corner + Stroke
+Create("UICorner", {CornerRadius = UDim.new(0,12), Parent = Main})
+Create("UIStroke", {
+    Color = Krnl.AccentColor,
+    Transparency = 0.6,
+    Thickness = 1.4,
+    ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+    Parent = Main
+})
+
+-- // Gradient
+local gradient = Create("UIGradient", {
+    Color = ColorSequence.new{
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(28,28,34)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(12,12,16))
+    },
+    Rotation = 90,
+    Parent = Main
+})
+
+-- // Title Bar
+local TitleBar = Create("Frame", {
+    Size = UDim2.new(1,0,0,42),
+    BackgroundColor3 = Color3.fromRGB(22,22,28),
+    BorderSizePixel = 0,
+    Parent = Main
+})
+Create("UICorner", {CornerRadius = UDim.new(0,12), Parent = TitleBar})
+
+-- // Krnl Logo (simple geometric K)
+local Logo = Create("ImageLabel", {
+    Size = UDim2.new(0,38,0,38),
+    Position = UDim2.new(0,12,0.5, -19),
+    BackgroundTransparency = 1,
+    Image = "rbxassetid://10709791437", -- placeholder geometric K (you can replace)
+    ImageColor3 = Krnl.AccentColor,
+    Parent = TitleBar
+})
+
+-- // Title Text
+Create("TextLabel", {
+    Size = UDim2.new(0,200,1,0),
+    Position = UDim2.new(0,60,0,0),
+    BackgroundTransparency = 1,
+    Font = Krnl.Font,
+    Text = "KRRNL  •  THE EXECUTOR",
+    TextColor3 = Color3.fromRGB(235,235,245),
+    TextSize = 18,
+    TextXAlignment = Enum.TextXAlignment.Left,
+    Parent = TitleBar
+})
+
+-- // Version tag
+Create("TextLabel", {
+    Size = UDim2.new(0,140,1,0),
+    Position = UDim2.new(1,-152,0,0),
+    BackgroundTransparency = 1,
+    Font = Enum.Font.Gotham,
+    Text = "v" .. Krnl.Version .. "  •  " .. Krnl.Status,
+    TextColor3 = Krnl.AccentColor,
+    TextSize = 14,
+    TextXAlignment = Enum.TextXAlignment.Right,
+    Parent = TitleBar
+})
+
+-- // Script Box
+local ScriptBox = Create("TextBox", {
+    Name = "ScriptEditor",
+    Size = UDim2.new(1,-24,1,-110),
+    Position = UDim2.new(0,12,0,54),
+    BackgroundColor3 = Color3.fromRGB(24,24,30),
+    BorderSizePixel = 0,
+    ClearTextOnFocus = false,
+    Font = Enum.Font.Code,
+    MultiLine = true,
+    PlaceholderColor3 = Color3.fromRGB(90,90,110),
+    PlaceholderText = "-- paste your script here...",
+    TextColor3 = Color3.fromRGB(210,210,230),
+    TextSize = 15,
+    TextXAlignment = Enum.TextXAlignment.Left,
+    TextYAlignment = Enum.TextYAlignment.Top,
+    TextWrapped = true,
+    Parent = Main
+})
+Create("UICorner", {CornerRadius = UDim.new(0,8), Parent = ScriptBox})
+Create("UIStroke", {Color = Color3.fromRGB(45,45,55), Thickness = 1, Parent = ScriptBox})
+
+-- // Buttons row
+local BtnFrame = Create("Frame", {
+    Size = UDim2.new(1,-24,0,38),
+    Position = UDim2.new(0,12,1,-50),
+    BackgroundTransparency = 1,
+    Parent = Main
+})
+
+local function CreateBtn(text, posX, callback)
+    local btn = Create("TextButton", {
+        Size = UDim2.new(0,118,1,0),
+        Position = UDim2.new(0,posX,0,0),
+        BackgroundColor3 = Color3.fromRGB(28,28,36),
+        BorderSizePixel = 0,
+        Font = Krnl.Font,
+        Text = text,
+        TextColor3 = Color3.fromRGB(220,220,235),
+        TextSize = 15,
+        Parent = BtnFrame
+    })
+    Create("UICorner", {CornerRadius = UDim.new(0,8), Parent = btn})
+
+    btn.MouseEnter:Connect(function()
+        TweenService:Create(btn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(45,45,58)}):Play()
+    end)
+    btn.MouseLeave:Connect(function()
+        TweenService:Create(btn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(28,28,36)}):Play()
+    end)
+
+    btn.MouseButton1Click:Connect(callback)
+    return btn
+end
+
+-- // Buttons
+CreateBtn("EXECUTE",     0,    function()
+    local code = ScriptBox.Text
+    if code \~= "" then
+        local success, err = pcall(function()
+            return loadstring(code)()
+        end)
+        if not success then
+            warn("KRRNL EXECUTION ERROR → " .. tostring(err))
+        end
+    end
+end)
+
+CreateBtn("CLEAR",      130,   function() ScriptBox.Text = "" end)
+
+CreateBtn("COPY",       260,   function()
+    setclipboard(ScriptBox.Text)
+    print("KRRNL → Script copied to clipboard")
+end)
+
+CreateBtn("INJECT",     390,   function()
+    print("KRRNL → Injection simulation complete (this is UI only)")
+end)
+
+-- // Draggable
+local dragging, dragInput, dragStart, startPos
+
+Main.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = input.Position
+        startPos = Main.Position
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+Main.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement then
+        dragInput = input
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if input == dragInput and dragging then
+        local delta = input.Position - dragStart
+        Main.Position = UDim2.new(
+            startPos.X.Scale,
+            startPos.X.Offset + delta.X,
+            startPos.Y.Scale,
+            startPos.Y.Offset + delta.Y
+        )
+    end
+end)
+
+print("KRRNL v" .. Krnl.Version .. " loaded • " .. Krnl.Status)
